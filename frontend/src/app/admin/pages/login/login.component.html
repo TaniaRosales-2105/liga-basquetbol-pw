@@ -1,0 +1,55 @@
+<div class="container py-5">
+  <div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+      <div class="card card-liga bg-white p-4 shadow">
+        <div class="text-center mb-4">
+          <img src="assets/img/logo-liga.svg" alt="Logo Liga" width="60" height="60" class="mb-2">
+          <span class="badge bg-liga-navy mb-2">Panel Administrativo</span>
+          <h4 class="fw-bold mb-1">Iniciar Sesión</h4>
+          <p class="text-muted small mb-0">Liga de Básquetbol Varonil División 1</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="mb-3">
+            <label for="loginUsuario" class="form-label fw-semibold">Usuario *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+              <input id="loginUsuario" type="text" class="form-control" formControlName="usuario" placeholder="Ingresa tu usuario"
+                [class.is-invalid]="form.controls.usuario.touched && form.controls.usuario.invalid">
+            </div>
+            <app-campo-error [control]="form.controls.usuario"></app-campo-error>
+          </div>
+
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label fw-semibold">Contraseña *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+              <input id="loginPassword" [type]="mostrarPassword() ? 'text' : 'password'" class="form-control" formControlName="contrasena" placeholder="••••••••"
+                [class.is-invalid]="form.controls.contrasena.touched && form.controls.contrasena.invalid">
+              <button type="button" class="btn btn-outline-secondary" title="Mostrar/Ocultar" (click)="mostrarPassword.set(!mostrarPassword())">
+                <i class="bi" [class.bi-eye]="!mostrarPassword()" [class.bi-eye-slash]="mostrarPassword()"></i>
+              </button>
+            </div>
+            <app-campo-error [control]="form.controls.contrasena"></app-campo-error>
+          </div>
+
+          @if (errorLogin()) {
+            <div class="text-danger small mb-2 fw-semibold">
+              <i class="bi bi-exclamation-triangle me-1"></i>{{ errorLogin() }}
+            </div>
+          }
+
+          <button type="submit" class="btn btn-liga w-100 py-2 mt-2" [disabled]="enviando()">
+            <i class="bi bi-box-arrow-in-right me-1"></i>{{ enviando() ? 'Validando...' : 'Iniciar Sesión' }}
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <a routerLink="/inicio" class="small text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i>Volver al portal público
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

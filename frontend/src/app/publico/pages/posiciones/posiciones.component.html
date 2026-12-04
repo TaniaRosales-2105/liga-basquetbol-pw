@@ -1,0 +1,56 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-list-ol text-liga-orange me-2"></i>Tabla de Posiciones (Estándar FIBA)</h2>
+      <p class="text-muted mb-0">2 puntos por victoria · 1 punto por derrota. Los primeros 8 lugares clasifican a Playoffs.</p>
+    </div>
+    <span class="badge bg-light text-dark border"><i class="bi bi-eye me-1"></i>Solo consulta visual</span>
+  </div>
+
+  <div class="card card-liga bg-white p-3 mb-3">
+    <div class="table-responsive">
+      @if (mostrarTabla()) {
+        <table id="tablaPosicionesPublico" class="table table-hover align-middle w-100">
+          <thead class="table-dark">
+            <tr>
+              <th class="text-center">#</th>
+              <th>Equipo</th>
+              <th class="text-center">PJ</th>
+              <th class="text-center">PG</th>
+              <th class="text-center">PP</th>
+              <th class="text-center">PF</th>
+              <th class="text-center">PC</th>
+              <th class="text-center">DIF</th>
+              <th class="text-center">PTS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of posiciones(); track fila.idequipo) {
+              <tr [class.fila-playoff]="fila.clasifica_playoffs">
+                <td class="text-center fw-bold">{{ fila.posicion }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img [src]="api.logoUrl(fila.logo)" [alt]="fila.equipo" class="equipo-logo-sm">
+                    <span class="fw-semibold">{{ fila.equipo }}</span>
+                  </div>
+                </td>
+                <td class="text-center">{{ fila.pj }}</td>
+                <td class="text-center">{{ fila.pg }}</td>
+                <td class="text-center">{{ fila.pp }}</td>
+                <td class="text-center">{{ fila.pf }}</td>
+                <td class="text-center">{{ fila.pc }}</td>
+                <td class="text-center">{{ fila.dif }}</td>
+                <td class="text-center fw-bold text-liga-orange">{{ fila.puntos }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-3 small text-muted">
+    <span><span class="badge bg-success">&nbsp;</span> Zona de Clasificación a Playoffs (1.º al 8.º)</span>
+    <span><strong>PJ:</strong> Partidos Jugados · <strong>PG:</strong> Ganados · <strong>PP:</strong> Perdidos · <strong>PF/PC:</strong> Puntos a Favor/Contra · <strong>DIF:</strong> Diferencia · <strong>PTS:</strong> Puntos FIBA</span>
+  </div>
+</div>

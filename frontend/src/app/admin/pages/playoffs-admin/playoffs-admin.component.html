@@ -1,0 +1,127 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Administración de Playoffs y Campeón</h2>
+        <p class="text-muted mb-0">Cuadro fijo (1v8 vs 4v5 y 2v7 vs 3v6). El ganador avanza automáticamente al registrar marcador.</p>
+      </div>
+      <button type="button" class="btn btn-liga btn-sm" (click)="generarCuartos()">
+        <i class="bi bi-diagram-3 me-1"></i>Generar Cuartos (Top 8 FIBA)
+      </button>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="card card-liga bg-white p-3 h-100">
+          <h6 class="fw-bold border-bottom pb-2">Cuartos de Final</h6>
+          @for (c of crucesDeFase(1); track c.idenfrentamiento_playoff) {
+            <div class="bracket-match mb-3">
+              <div class="px-3 py-1 bg-light small fw-semibold d-flex justify-content-between align-items-center">
+                <span>Cruce {{ c.numero_cruce }}</span>
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="confirmarProgramar(c)">Programar</button>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_superior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_inferior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card card-liga bg-white p-3 h-100">
+          <h6 class="fw-bold border-bottom pb-2">Semifinales (Cuadro Fijo)</h6>
+          @for (c of crucesDeFase(2); track c.idenfrentamiento_playoff) {
+            <div class="bracket-match mb-3">
+              <div class="px-3 py-1 bg-light small fw-semibold d-flex justify-content-between align-items-center">
+                <span>Semifinal {{ c.numero_cruce }}</span>
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="confirmarProgramar(c)">Programar</button>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_superior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_inferior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card card-liga bg-white p-3 h-100">
+          <h6 class="fw-bold border-bottom pb-2">Final y Campeonato</h6>
+          @for (c of crucesDeFase(3); track c.idenfrentamiento_playoff) {
+            <div class="bracket-match mb-3">
+              <div class="px-3 py-1 bg-liga-navy text-white small fw-semibold d-flex justify-content-between align-items-center">
+                <span>Gran Final</span>
+                <button type="button" class="btn btn-link text-warning btn-sm p-0" (click)="confirmarProgramar(c)">Programar</button>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_superior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+              </div>
+              <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior && c.EQUIPO_idequipo_ganador">
+                <span>{{ c.equipo_inferior?.nombre || 'Por definir' }}</span><span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+              </div>
+            </div>
+          }
+
+          @if (campeon()) {
+            <div class="alert alert-success small fw-bold text-center">
+              <i class="bi bi-trophy-fill text-warning me-1"></i>Campeón: {{ campeon()?.equipo?.nombre }}
+            </div>
+          } @else {
+            <button type="button" class="btn btn-success btn-sm w-100" (click)="oficializarCampeon()">
+              <i class="bi bi-trophy me-1"></i>Oficializar Campeón de Temporada
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Programar Partido Playoff -->
+<div class="modal fade" id="modalPartidoPlayoff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" (ngSubmit)="guardarPartidoPlayoff()" novalidate>
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold">Programar Partido de Playoff</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Cancha *</label>
+          <select class="form-select" [(ngModel)]="canchaId" name="canchaId" [class.is-invalid]="intentoModal() && !canchaId">
+            <option value="">Seleccionar...</option>
+            @for (c of canchas(); track c.idcancha) {
+              <option [value]="c.idcancha">{{ c.nombre }}</option>
+            }
+          </select>
+          @if (intentoModal() && !canchaId) {
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Selecciona una cancha.</div>
+          }
+        </div>
+        <div class="col-12">
+          <label class="form-label">Fecha y Hora *</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="fechaHora" name="fechaHora" [class.is-invalid]="intentoModal() && !fechaHora">
+          @if (intentoModal() && !fechaHora) {
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Selecciona fecha y hora válidas.</div>
+          }
+        </div>
+        @if (errorModal()) {
+          <div class="col-12 text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>{{ errorModal() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-liga btn-sm">Guardar Cruce</button>
+      </div>
+    </form>
+  </div>
+</div>

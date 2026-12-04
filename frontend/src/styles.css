@@ -1,0 +1,158 @@
+/* ============================================================================
+   Tema Visual Oficial — Liga de Básquetbol Varonil División 1 (Bootstrap 5)
+   ============================================================================ */
+
+:root {
+  --liga-navy: #0f172a;
+  --liga-navy-soft: #1e293b;
+  --liga-orange: #ea580c;
+  --liga-orange-hover: #c2410c;
+  --liga-bg: #f8fafc;
+  --liga-border: #e2e8f0;
+  --liga-playoff-bg: #ecfdf5;
+  --liga-playoff-border: #10b981;
+}
+
+body {
+  background-color: var(--liga-bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.bg-liga-navy {
+  background-color: var(--liga-navy) !important;
+}
+
+.bg-liga-orange {
+  background-color: var(--liga-orange) !important;
+}
+
+.text-liga-orange {
+  color: var(--liga-orange) !important;
+}
+
+.btn-liga {
+  background-color: var(--liga-orange);
+  border-color: var(--liga-orange);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-liga:hover,
+.btn-liga:focus {
+  background-color: var(--liga-orange-hover);
+  border-color: var(--liga-orange-hover);
+  color: #ffffff;
+}
+
+.btn-outline-liga {
+  color: var(--liga-orange);
+  border-color: var(--liga-orange);
+  font-weight: 600;
+}
+
+.btn-outline-liga:hover {
+  background-color: var(--liga-orange);
+  color: #ffffff;
+}
+
+/* Tarjetas modernas */
+.card-liga {
+  border: 1px solid var(--liga-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.card-kpi {
+  border: none;
+  border-left: 4px solid var(--liga-orange);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* Hero Banner Público */
+.hero-liga {
+  background: linear-gradient(135deg, var(--liga-navy) 0%, #1e293b 65%, #7c2d12 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+}
+
+/* Zona de clasificación a Playoffs (Top 8) */
+.fila-playoff {
+  background-color: var(--liga-playoff-bg) !important;
+  border-left: 4px solid var(--liga-playoff-border);
+}
+
+/* Avatar / Logo de equipo */
+.equipo-logo-sm {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 0.375rem;
+  background-color: #ffffff;
+  border: 1px solid var(--liga-border);
+}
+
+.equipo-logo-lg {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid var(--liga-border);
+  padding: 0.25rem;
+}
+
+/* Layout Administrativo con Sidebar */
+.admin-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background-color: var(--liga-navy);
+  color: #cbd5e1;
+}
+
+.admin-content {
+  flex-grow: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+  .admin-wrapper {
+    flex-direction: column;
+  }
+  .admin-sidebar {
+    width: 100%;
+  }
+}
+
+/* Bracket de Playoffs */
+.bracket-match {
+  border: 1px solid var(--liga-border);
+  border-radius: 0.65rem;
+  background-color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.bracket-team {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--liga-border);
+}
+
+.bracket-team:last-child {
+  border-bottom: none;
+}
+
+.bracket-team.ganador {
+  background-color: var(--liga-playoff-bg);
+  font-weight: 700;
+}

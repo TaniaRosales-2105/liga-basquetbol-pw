@@ -1,0 +1,67 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Tabla de Posiciones (Estándar FIBA)</h2>
+        <p class="text-muted mb-0">2 puntos por victoria · 1 punto por derrota. Top 8 clasifican a Playoffs.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select class="form-select form-select-sm w-auto" [(ngModel)]="temporadaId" (change)="cargarPosiciones()">
+          @for (t of temporadas(); track t.idtemporada) {
+            <option [value]="t.idtemporada">{{ t.nombre }}</option>
+          }
+        </select>
+        <button type="button" class="btn btn-outline-danger btn-sm" (click)="descargarPdf()">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF
+        </button>
+        <button type="button" class="btn btn-outline-success btn-sm" (click)="descargarExcel()">
+          <i class="bi bi-file-earmark-excel me-1"></i>Descargar Excel
+        </button>
+      </div>
+    </div>
+
+    <div class="card card-liga bg-white p-3 mb-3">
+      <div class="table-responsive">
+        @if (mostrarTabla()) {
+          <table id="tablaPosicionesAdmin" class="table table-hover align-middle w-100">
+            <thead class="table-dark">
+              <tr>
+                <th class="text-center">#</th>
+                <th>Equipo</th>
+                <th class="text-center">PJ</th>
+                <th class="text-center">PG</th>
+                <th class="text-center">PP</th>
+                <th class="text-center">PF</th>
+                <th class="text-center">PC</th>
+                <th class="text-center">DIF</th>
+                <th class="text-center">PTS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of posiciones(); track fila.idequipo) {
+                <tr [class.fila-playoff]="fila.clasifica_playoffs">
+                  <td class="text-center fw-bold">{{ fila.posicion }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img [src]="api.logoUrl(fila.logo)" [alt]="fila.equipo" class="equipo-logo-sm">
+                      <span class="fw-semibold">{{ fila.equipo }}</span>
+                    </div>
+                  </td>
+                  <td class="text-center">{{ fila.pj }}</td>
+                  <td class="text-center">{{ fila.pg }}</td>
+                  <td class="text-center">{{ fila.pp }}</td>
+                  <td class="text-center">{{ fila.pf }}</td>
+                  <td class="text-center">{{ fila.pc }}</td>
+                  <td class="text-center">{{ fila.dif }}</td>
+                  <td class="text-center fw-bold text-liga-orange">{{ fila.puntos }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  </main>
+</div>

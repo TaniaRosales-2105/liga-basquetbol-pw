@@ -1,0 +1,100 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Gestión de Equipos</h2>
+        <p class="text-muted mb-0">Alta, edición, carga de escudo oficial y baja lógica de clubes.</p>
+      </div>
+      <button type="button" class="btn btn-liga btn-sm" (click)="nuevo()">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo Equipo
+      </button>
+    </div>
+
+    <div class="card card-liga bg-white p-3">
+      <div class="table-responsive">
+        @if (mostrarTabla()) {
+          <table id="tablaEquiposAdmin" class="table table-striped table-hover align-middle w-100">
+            <thead class="table-dark">
+              <tr>
+                <th>Logo</th>
+                <th>Nombre</th>
+                <th>Nombre Corto</th>
+                <th>Localidad</th>
+                <th class="text-center">Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (eq of equipos(); track eq.idequipo) {
+                <tr>
+                  <td><img [src]="api.logoUrl(eq.logo)" [alt]="eq.nombre" class="equipo-logo-sm"></td>
+                  <td class="fw-semibold">{{ eq.nombre }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ eq.nombre_corto || '-' }}</span></td>
+                  <td>{{ eq.localidad || '-' }}</td>
+                  <td class="text-center">
+                    <span class="badge" [class.bg-success]="eq.activo" [class.bg-secondary]="!eq.activo">
+                      {{ eq.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Editar" (click)="confirmarEditar(eq)"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-outline-warning btn-sm" title="Activar / Desactivar" (click)="toggleEstado(eq)"><i class="bi bi-power"></i></button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Equipo -->
+<div class="modal fade" id="modalEquipo" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="guardar()" enctype="multipart/form-data" novalidate>
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold">{{ editandoId() ? 'Editar Equipo' : 'Registrar Equipo' }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12 text-center">
+          <img [src]="previewLogo()" alt="Vista previa" class="equipo-logo-lg mb-2">
+          <input type="file" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp" (change)="onArchivoSeleccionado($event)">
+          <small class="text-muted">PNG, JPG o WEBP (máx. 2 MB)</small>
+          @if (errorArchivo()) {
+            <div class="text-danger small mt-1">{{ errorArchivo() }}</div>
+          }
+        </div>
+        <div class="col-12">
+          <label class="form-label">Nombre oficial *</label>
+          <input type="text" class="form-control" formControlName="nombre" maxlength="100"
+            [class.is-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid">
+          <app-campo-error [control]="form.controls.nombre"></app-campo-error>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Nombre corto</label>
+          <input type="text" class="form-control" formControlName="nombre_corto" maxlength="30" placeholder="Ej. HAL"
+            [class.is-invalid]="form.controls.nombre_corto.touched && form.controls.nombre_corto.invalid">
+          <app-campo-error [control]="form.controls.nombre_corto"></app-campo-error>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label">Localidad</label>
+          <input type="text" class="form-control" formControlName="localidad" maxlength="100"
+            [class.is-invalid]="form.controls.localidad.touched && form.controls.localidad.invalid">
+          <app-campo-error [control]="form.controls.localidad"></app-campo-error>
+        </div>
+        @if (errorServidor()) {
+          <div class="col-12 text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>{{ errorServidor() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-liga btn-sm">Guardar Equipo</button>
+      </div>
+    </form>
+  </div>
+</div>

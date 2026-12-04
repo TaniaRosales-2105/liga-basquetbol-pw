@@ -1,0 +1,5 @@
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+  background-color: #ea580c;
+  color: #ffffff !important;
+}

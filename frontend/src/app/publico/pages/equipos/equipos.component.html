@@ -1,0 +1,82 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-shield-shaded text-liga-orange me-2"></i>Equipos Participantes</h2>
+      <p class="text-muted mb-0">Consulta los equipos inscritos en la temporada, su cuerpo técnico y plantilla oficial.</p>
+    </div>
+    <div class="input-group" style="max-width: 300px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" placeholder="Buscar equipo o localidad..." [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </div>
+  </div>
+
+  <!-- Grid de Equipos -->
+  <div class="row g-3">
+    @for (eq of equiposFiltrados(); track eq.idequipo) {
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="card card-liga bg-white h-100 text-center p-3">
+          <div class="card-body d-flex flex-column align-items-center">
+            <img [src]="api.logoUrl(eq.logo)" [alt]="eq.nombre" class="equipo-logo-lg mb-3">
+            <h5 class="fw-bold mb-1">{{ eq.nombre }}</h5>
+            @if (eq.nombre_corto) {
+              <span class="badge bg-light text-dark border mb-2">{{ eq.nombre_corto }}</span>
+            }
+            <p class="text-muted small mb-3"><i class="bi bi-geo-alt me-1"></i>{{ eq.localidad || 'Sin localidad' }}</p>
+            <button type="button" class="btn btn-outline-liga btn-sm mt-auto w-100" data-bs-toggle="modal" data-bs-target="#modalPlantillaPublica" (click)="verPlantilla(eq)">
+              <i class="bi bi-people me-1"></i>Ver Plantilla
+            </button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-12">
+        <div class="alert alert-light border text-center">No hay equipos inscritos para mostrar.</div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal Plantilla del Equipo -->
+<div class="modal fade" id="modalPlantillaPublica" tabindex="-1" aria-labelledby="modalPlantillaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold" id="modalPlantillaLabel">Plantilla Oficial — {{ equipoSeleccionado()?.nombre }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
+          <div><strong>Entrenador:</strong> <span>{{ entrenador() }}</span></div>
+          <span class="badge bg-liga-orange">Temporada Activa</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th># Dorsal</th>
+                <th>Jugador</th>
+                <th>Posición</th>
+                <th class="text-center">Altura (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (jug of jugadores(); track jug.idjugador) {
+                <tr>
+                  <td><span class="badge bg-liga-navy">{{ jug.numero_camiseta }}</span></td>
+                  <td>{{ jug.nombre_completo }}</td>
+                  <td>{{ jug.posicion || 'N/A' }}</td>
+                  <td class="text-center">{{ jug.altura_cm || '-' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-center text-muted py-3">Sin jugadores activos registrados.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

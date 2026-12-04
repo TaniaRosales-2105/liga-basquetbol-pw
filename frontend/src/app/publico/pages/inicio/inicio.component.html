@@ -1,0 +1,116 @@
+<div class="container py-4">
+  <!-- Hero Banner -->
+  <section class="hero-liga p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-liga-orange text-uppercase mb-2">{{ resumen()?.temporada?.nombre || 'Temporada Oficial' }}</span>
+        <h1 class="display-6 fw-bold mb-2">Liga de Básquetbol Varonil — División 1</h1>
+        <p class="text-white-50 mb-4">
+          Portal público de consulta visual en tiempo real: navega por el calendario de jornadas, marcadores oficiales, tabla de posiciones bajo estándar FIBA, estadísticas de jugadores y cuadro de playoffs (solo lectura visual).
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/posiciones" class="btn btn-liga"><i class="bi bi-list-ol me-1"></i>Ver Posiciones</a>
+          <a routerLink="/calendario" class="btn btn-outline-light"><i class="bi bi-calendar-event me-1"></i>Calendario y Resultados</a>
+          <a routerLink="/playoffs" class="btn btn-outline-light"><i class="bi bi-trophy me-1"></i>Cuadro de Playoffs</a>
+        </div>
+      </div>
+      <div class="col-lg-4 text-center">
+        <div class="bg-white bg-opacity-10 rounded-4 p-3 border border-light border-opacity-25">
+          <small class="text-uppercase text-warning fw-semibold d-block mb-1">Campeón Vigente</small>
+          <img [src]="api.logoUrl(resumen()?.campeon?.equipo?.logo)" alt="Campeón" class="equipo-logo-lg mb-2">
+          <h5 class="fw-bold mb-0">{{ resumen()?.campeon?.equipo?.nombre || 'Por definir' }}</h5>
+          <small class="text-white-50">
+            {{ resumen()?.campeon ? ('Obtenido el ' + resumen()?.campeon?.fecha_obtencion) : 'Temporada en curso' }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tarjetas resumen -->
+  <section class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card card-kpi p-3 bg-white h-100">
+        <small class="text-muted">Equipos Participantes</small>
+        <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.equipos ?? 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-kpi p-3 bg-white h-100">
+        <small class="text-muted">Jornadas Regulares</small>
+        <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.jornadas ?? 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-kpi p-3 bg-white h-100">
+        <small class="text-muted">Partidos Disputados</small>
+        <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.partidos_disputados ?? 0 }} / {{ resumen()?.kpis?.partidos_totales ?? 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-kpi p-3 bg-white h-100">
+        <small class="text-muted">Clasifican a Playoffs</small>
+        <h3 class="fw-bold mb-0 mt-1">Top 8</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Próximos Encuentros y Últimos Resultados -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card card-liga bg-white h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-liga-orange me-2"></i>Próximos Partidos</h5>
+          <a routerLink="/calendario" class="small text-decoration-none">Ver todos</a>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            @for (p of proximos(); track p.idpartido) {
+              <div class="list-group-item px-0 py-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>{{ p.jornada ? ('Jornada ' + p.jornada.numero_jornada) : 'Playoff' }} · {{ p.cancha?.nombre }}</span>
+                  <span>{{ p.fecha_hora }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center fw-semibold">
+                  <span>{{ p.equipo_local?.nombre }}</span>
+                  <span class="badge bg-secondary">VS</span>
+                  <span>{{ p.equipo_visitante?.nombre }}</span>
+                </div>
+              </div>
+            } @empty {
+              <p class="text-muted small mb-0">No hay partidos programados próximamente.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card card-liga bg-white h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0"><i class="bi bi-check2-circle text-success me-2"></i>Últimos Resultados</h5>
+          <a routerLink="/posiciones" class="small text-decoration-none">Ver tabla</a>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            @for (p of ultimos(); track p.idpartido) {
+              <div class="list-group-item px-0 py-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>{{ p.jornada ? ('Jornada ' + p.jornada.numero_jornada) : 'Playoff' }} · Finalizado</span>
+                  <span>{{ p.fecha_hora }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center fw-semibold">
+                  <span>{{ p.equipo_local?.nombre }}</span>
+                  <span class="badge bg-liga-navy fs-6">{{ p.resultado?.puntos_local ?? 0 }} - {{ p.resultado?.puntos_visitante ?? 0 }}</span>
+                  <span>{{ p.equipo_visitante?.nombre }}</span>
+                </div>
+              </div>
+            } @empty {
+              <p class="text-muted small mb-0">Aún no hay marcadores registrados.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

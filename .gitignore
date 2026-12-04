@@ -1,0 +1,31 @@
+# Sistema Operativo y Editores
+.DS_Store
+Thumbs.db
+*.log
+
+# Backend Laravel
+/backend/vendor/
+/backend/node_modules/
+/backend/.env
+/backend/.env.backup
+/backend/.phpunit.result.cache
+/backend/public/hot
+/backend/public/storage
+/backend/storage/*.key
+/backend/storage/logs/*.log
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+!/backend/storage/app/public/logos/.gitkeep
+
+# Frontend Angular
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.angular/
+/frontend/out-tsc/
+/frontend/.env
+
+# Temporales de inicialización
+/_tmp_backend/
+/_tmp_frontend/
+/tmp-frontend/

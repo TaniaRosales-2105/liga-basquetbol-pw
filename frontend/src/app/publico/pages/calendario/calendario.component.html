@@ -1,0 +1,89 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-calendar-event text-liga-orange me-2"></i>Calendario y Resultados</h2>
+      <p class="text-muted mb-0">Consulta visual de encuentros programados y marcadores finales por jornada.</p>
+    </div>
+    <span class="badge bg-light text-dark border"><i class="bi bi-eye me-1"></i>Solo consulta visual</span>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card card-liga bg-white p-3 mb-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Jornada</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroJornada" (change)="cargarPartidos()">
+          <option value="">Todas las jornadas</option>
+          @for (j of jornadas(); track j.idjornada) {
+            <option [value]="j.idjornada">Jornada {{ j.numero_jornada }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Equipo</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroEquipo" (change)="cargarPartidos()">
+          <option value="">Todos los equipos</option>
+          @for (eq of equipos(); track eq.idequipo) {
+            <option [value]="eq.idequipo">{{ eq.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Estado</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroEstado" (change)="cargarPartidos()">
+          <option value="">Todos</option>
+          <option value="programado">Programados</option>
+          <option value="finalizado">Finalizados</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla dinámica (DataTables) -->
+  <div class="card card-liga bg-white p-3">
+    <div class="table-responsive">
+      @if (mostrarTabla()) {
+        <table id="tablaCalendarioPublico" class="table table-striped table-hover align-middle w-100">
+          <thead class="table-dark">
+            <tr>
+              <th>Jornada</th>
+              <th>Fecha y Hora</th>
+              <th>Cancha</th>
+              <th class="text-end">Local</th>
+              <th class="text-center">Marcador</th>
+              <th>Visitante</th>
+              <th class="text-center">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of partidos(); track p.idpartido) {
+              <tr>
+                <td>{{ p.jornada ? ('Jornada ' + p.jornada.numero_jornada) : 'Playoff' }}</td>
+                <td>{{ p.fecha_hora }}</td>
+                <td>{{ p.cancha?.nombre }}</td>
+                <td class="text-end fw-semibold">{{ p.equipo_local?.nombre }}</td>
+                <td class="text-center">
+                  @if (p.resultado) {
+                    <span class="badge bg-liga-navy fs-6">{{ p.resultado.puntos_local }} - {{ p.resultado.puntos_visitante }}</span>
+                  } @else {
+                    <span class="badge bg-secondary">VS</span>
+                  }
+                </td>
+                <td class="fw-semibold">{{ p.equipo_visitante?.nombre }}</td>
+                <td class="text-center">
+                  @if (p.estado === 'finalizado') {
+                    <span class="badge bg-success">Finalizado</span>
+                  } @else if (p.estado === 'cancelado') {
+                    <span class="badge bg-danger">Cancelado</span>
+                  } @else {
+                    <span class="badge bg-warning text-dark">Programado</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</div>

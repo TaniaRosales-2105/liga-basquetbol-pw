@@ -1,0 +1,94 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Captura de Resultados y Estadísticas</h2>
+      <p class="text-muted mb-0">Registra el marcador final (sin empates) y las estadísticas individuales del encuentro.</p>
+    </div>
+
+    <!-- Selector de Partido -->
+    <div class="card card-liga bg-white p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+          <label class="form-label fw-semibold small">Seleccionar Partido</label>
+          <select class="form-select" [(ngModel)]="partidoIdSeleccionado" (change)="alCambiarPartido()">
+            @for (p of partidos(); track p.idpartido) {
+              <option [value]="p.idpartido">
+                {{ p.jornada ? ('J' + p.jornada.numero_jornada) : 'Playoff' }} — {{ p.equipo_local?.nombre }} vs {{ p.equipo_visitante?.nombre }} ({{ p.estado }})
+              </option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <span class="badge bg-light text-dark border p-2 w-100 text-uppercase">Estado: {{ partidoSeleccionado()?.estado || '-' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marcador Final (RF-09) -->
+    <div class="card card-liga bg-white p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-scoreboard text-liga-orange me-2"></i>Marcador Oficial</h5>
+      <form class="row g-3 align-items-center text-center" (ngSubmit)="guardarMarcador()">
+        <div class="col-md-4">
+          <label class="form-label fw-bold">{{ partidoSeleccionado()?.equipo_local?.nombre || 'Equipo Local' }}</label>
+          <input type="number" class="form-control form-control-lg text-center fw-bold" min="0" [(ngModel)]="puntosLocal" name="puntosLocal"
+            [class.is-invalid]="!!errorMarcador()">
+        </div>
+        <div class="col-md-2 fw-bold fs-4 text-muted">VS</div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">{{ partidoSeleccionado()?.equipo_visitante?.nombre || 'Equipo Visitante' }}</label>
+          <input type="number" class="form-control form-control-lg text-center fw-bold" min="0" [(ngModel)]="puntosVisitante" name="puntosVisitante"
+            [class.is-invalid]="!!errorMarcador()">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-liga w-100 py-2">Guardar Marcador</button>
+        </div>
+        @if (errorMarcador()) {
+          <div class="col-12 text-danger small fw-semibold text-start"><i class="bi bi-exclamation-circle me-1"></i>{{ errorMarcador() }}</div>
+        }
+      </form>
+    </div>
+
+    <!-- Estadísticas Individuales (RF-10) -->
+    <div class="card card-liga bg-white p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-person-lines-fill text-liga-orange me-2"></i>Estadísticas Individuales por Jugador</h5>
+        <button type="button" class="btn btn-liga btn-sm" (click)="guardarEstadisticas()">Guardar Todas las Estadísticas</button>
+      </div>
+      @if (errorEstadisticas()) {
+        <div class="text-danger small fw-semibold mb-2"><i class="bi bi-exclamation-circle me-1"></i>{{ errorEstadisticas() }}</div>
+      }
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Equipo</th>
+              <th>#</th>
+              <th>Jugador</th>
+              <th style="width: 110px;">Puntos</th>
+              <th style="width: 110px;">Rebotes</th>
+              <th style="width: 110px;">Asistencias</th>
+              <th style="width: 110px;">Faltas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (est of estadisticas(); track est.jugador_id) {
+              <tr>
+                <td><span class="badge bg-liga-navy">{{ est.lado }}</span> <small class="text-muted">{{ est.equipo }}</small></td>
+                <td>{{ est.numero_camiseta }}</td>
+                <td class="fw-semibold">{{ est.nombre_completo }}</td>
+                <td><input type="number" class="form-control form-control-sm" min="0" [(ngModel)]="est.puntos"></td>
+                <td><input type="number" class="form-control form-control-sm" min="0" [(ngModel)]="est.rebotes"></td>
+                <td><input type="number" class="form-control form-control-sm" min="0" [(ngModel)]="est.asistencias"></td>
+                <td><input type="number" class="form-control form-control-sm" min="0" [(ngModel)]="est.faltas"></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="text-center text-muted py-3">Sin jugadores habilitados en los equipos del encuentro.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>

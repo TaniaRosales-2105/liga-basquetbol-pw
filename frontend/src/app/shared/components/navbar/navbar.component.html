@@ -1,0 +1,46 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-liga-navy sticky-top shadow-sm">
+  <div class="container-fluid px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" routerLink="/inicio">
+      <img src="assets/img/logo-liga.svg" alt="Logo Liga" width="32" height="32">
+      <span>Liga Básquetbol <span class="text-liga-orange">Div. 1</span></span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLiga" aria-controls="navbarLiga" aria-expanded="false" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarLiga">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" routerLink="/inicio" routerLinkActive="active"><i class="bi bi-house-door me-1"></i>Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/equipos" routerLinkActive="active"><i class="bi bi-shield me-1"></i>Equipos</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/calendario" routerLinkActive="active"><i class="bi bi-calendar-event me-1"></i>Calendario</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/posiciones" routerLinkActive="active"><i class="bi bi-list-ol me-1"></i>Posiciones</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/estadisticas" routerLinkActive="active"><i class="bi bi-bar-chart-line me-1"></i>Estadísticas</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/playoffs" routerLinkActive="active"><i class="bi bi-trophy me-1"></i>Playoffs</a></li>
+      </ul>
+
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
+        <select
+          class="form-select form-select-sm bg-dark text-white border-secondary"
+          aria-label="Temporada activa"
+          [value]="temporadaEstado.temporadaSeleccionadaId() ?? ''"
+          (change)="onCambiarTemporada($event)"
+        >
+          @for (temp of temporadaEstado.temporadas(); track temp.idtemporada) {
+            <option [value]="temp.idtemporada">{{ temp.nombre }}</option>
+          }
+        </select>
+
+        @if (auth.estaAutenticado()) {
+          <a class="btn btn-liga btn-sm text-nowrap" routerLink="/admin/dashboard">
+            <i class="bi bi-speedometer2 me-1"></i>Panel Admin
+          </a>
+        } @else {
+          <a class="btn btn-liga btn-sm text-nowrap" routerLink="/admin/login">
+            <i class="bi bi-person-lock me-1"></i>Panel Admin
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

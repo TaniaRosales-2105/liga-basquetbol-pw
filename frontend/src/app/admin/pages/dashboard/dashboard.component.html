@@ -1,0 +1,84 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Dashboard General</h2>
+        <p class="text-muted mb-0">Resumen ejecutivo e indicadores de {{ resumen()?.temporada?.nombre || 'la temporada activa' }}.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a routerLink="/admin/resultados-estadisticas" class="btn btn-liga btn-sm"><i class="bi bi-plus-circle me-1"></i>Capturar Resultado</a>
+        <a routerLink="/admin/reportes" class="btn btn-outline-dark btn-sm"><i class="bi bi-file-earmark-arrow-down me-1"></i>Reportes</a>
+      </div>
+    </div>
+
+    <!-- Tarjetas KPI -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi p-3 bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted">Equipos Inscritos</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.equipos_inscritos ?? 0 }} / {{ resumen()?.kpis?.cupo_equipos ?? 19 }}</h3>
+            </div>
+            <i class="bi bi-shield-shaded fs-2 text-liga-orange"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi p-3 bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted">Jugadores Activos</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.jugadores_activos ?? 0 }}</h3>
+            </div>
+            <i class="bi bi-people fs-2 text-primary"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi p-3 bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted">Partidos Finalizados</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ resumen()?.kpis?.partidos_finalizados ?? 0 }} / {{ resumen()?.kpis?.partidos_totales ?? 0 }}</h3>
+            </div>
+            <i class="bi bi-check2-all fs-2 text-success"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi p-3 bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted">Jornada Actual</small>
+              <h3 class="fw-bold mb-0 mt-1">J-{{ resumen()?.kpis?.jornada_actual ?? 0 }}</h3>
+            </div>
+            <i class="bi bi-calendar-week fs-2 text-warning"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficas Chart.js -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="card card-liga bg-white p-3 h-100">
+          <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart text-liga-orange me-2"></i>Puntos a Favor vs. Puntos en Contra (Top Equipos)</h6>
+          <div style="height: 300px;">
+            <canvas id="chartPuntosEquipos"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card card-liga bg-white p-3 h-100">
+          <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart text-liga-orange me-2"></i>Avance de Partidos de la Temporada</h6>
+          <div style="height: 300px;">
+            <canvas id="chartEstadoPartidos"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

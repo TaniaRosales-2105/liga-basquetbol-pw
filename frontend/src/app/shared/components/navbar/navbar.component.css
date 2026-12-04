@@ -1,0 +1,4 @@
+.navbar .nav-link.active {
+  color: #fb923c !important;
+  font-weight: 600;
+}

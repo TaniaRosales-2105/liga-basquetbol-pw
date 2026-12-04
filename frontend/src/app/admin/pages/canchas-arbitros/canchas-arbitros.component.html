@@ -1,0 +1,182 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Canchas y Árbitros</h2>
+      <p class="text-muted mb-0">Catálogo de instalaciones deportivas y cuerpo arbitral de la liga.</p>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabCanchas" type="button">Canchas / Instalaciones</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabArbitros" type="button">Árbitros</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Canchas -->
+      <div class="tab-pane fade show active" id="tabCanchas">
+        <div class="d-flex justify-content-end mb-2">
+          <button type="button" class="btn btn-liga btn-sm" (click)="nuevaCancha()">
+            <i class="bi bi-plus-lg me-1"></i>Nueva Cancha
+          </button>
+        </div>
+        <div class="card card-liga bg-white p-3">
+          <div class="table-responsive">
+            @if (mostrarCanchas()) {
+              <table id="tablaCanchasAdmin" class="table table-striped table-hover align-middle w-100">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Nombre</th><th>Dirección</th><th>Localidad</th><th class="text-center">Capacidad</th><th class="text-center">Estado</th><th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of canchas(); track c.idcancha) {
+                    <tr>
+                      <td class="fw-semibold">{{ c.nombre }}</td>
+                      <td>{{ c.direccion }}</td>
+                      <td>{{ c.localidad || '-' }}</td>
+                      <td class="text-center">{{ c.capacidad ?? '-' }}</td>
+                      <td class="text-center"><span class="badge" [class.bg-success]="c.activo" [class.bg-secondary]="!c.activo">{{ c.activo ? 'Activa' : 'Inactiva' }}</span></td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Editar" (click)="confirmarEditarCancha(c)"><i class="bi bi-pencil"></i></button>
+                        <button type="button" class="btn btn-outline-warning btn-sm" title="Activar / Desactivar" (click)="toggleCancha(c)"><i class="bi bi-power"></i></button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Árbitros -->
+      <div class="tab-pane fade" id="tabArbitros">
+        <div class="d-flex justify-content-end mb-2">
+          <button type="button" class="btn btn-liga btn-sm" (click)="nuevoArbitro()">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo Árbitro
+          </button>
+        </div>
+        <div class="card card-liga bg-white p-3">
+          <div class="table-responsive">
+            @if (mostrarArbitros()) {
+              <table id="tablaArbitrosAdmin" class="table table-striped table-hover align-middle w-100">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Nombre</th><th>Teléfono</th><th>Correo</th><th class="text-center">Estado</th><th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (a of arbitros(); track a.idarbitro) {
+                    <tr>
+                      <td class="fw-semibold">{{ a.nombre }} {{ a.apellidos }}</td>
+                      <td>{{ a.telefono || '-' }}</td>
+                      <td>{{ a.correo || '-' }}</td>
+                      <td class="text-center"><span class="badge" [class.bg-success]="a.activo" [class.bg-secondary]="!a.activo">{{ a.activo ? 'Activo' : 'Inactivo' }}</span></td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Editar" (click)="confirmarEditarArbitro(a)"><i class="bi bi-pencil"></i></button>
+                        <button type="button" class="btn btn-outline-warning btn-sm" title="Activar / Desactivar" (click)="toggleArbitro(a)"><i class="bi bi-power"></i></button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Cancha -->
+<div class="modal fade" id="modalCancha" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" [formGroup]="formCancha" (ngSubmit)="guardarCancha()" novalidate>
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold">{{ editCanchaId() ? 'Editar Cancha' : 'Registrar Cancha' }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Nombre *</label>
+          <input type="text" class="form-control" formControlName="nombre"
+            [class.is-invalid]="formCancha.controls.nombre.touched && formCancha.controls.nombre.invalid">
+          <app-campo-error [control]="formCancha.controls.nombre"></app-campo-error>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Dirección *</label>
+          <input type="text" class="form-control" formControlName="direccion"
+            [class.is-invalid]="formCancha.controls.direccion.touched && formCancha.controls.direccion.invalid">
+          <app-campo-error [control]="formCancha.controls.direccion"></app-campo-error>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label">Localidad</label>
+          <input type="text" class="form-control" formControlName="localidad">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Capacidad</label>
+          <input type="number" class="form-control" formControlName="capacidad" min="0"
+            [class.is-invalid]="formCancha.controls.capacidad.touched && formCancha.controls.capacidad.invalid">
+          <app-campo-error [control]="formCancha.controls.capacidad"></app-campo-error>
+        </div>
+        @if (errorCanchaServidor()) {
+          <div class="col-12 text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>{{ errorCanchaServidor() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-liga btn-sm">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Árbitro -->
+<div class="modal fade" id="modalArbitro" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" [formGroup]="formArbitro" (ngSubmit)="guardarArbitro()" novalidate>
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold">{{ editArbitroId() ? 'Editar Árbitro' : 'Registrar Árbitro' }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nombre *</label>
+          <input type="text" class="form-control" formControlName="nombre" appSoloLetras maxlength="60"
+            [class.is-invalid]="formArbitro.controls.nombre.touched && formArbitro.controls.nombre.invalid">
+          <app-campo-error [control]="formArbitro.controls.nombre"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Apellidos *</label>
+          <input type="text" class="form-control" formControlName="apellidos" appSoloLetras maxlength="100"
+            [class.is-invalid]="formArbitro.controls.apellidos.touched && formArbitro.controls.apellidos.invalid">
+          <app-campo-error [control]="formArbitro.controls.apellidos"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Teléfono (solo números)</label>
+          <input type="text" class="form-control" formControlName="telefono" appSoloNumeros maxlength="15" placeholder="Ej. 4831234567"
+            [class.is-invalid]="formArbitro.controls.telefono.touched && formArbitro.controls.telefono.invalid">
+          <app-campo-error [control]="formArbitro.controls.telefono"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" formControlName="correo" maxlength="100" placeholder="correo@dominio.com"
+            [class.is-invalid]="formArbitro.controls.correo.touched && formArbitro.controls.correo.invalid">
+          <app-campo-error [control]="formArbitro.controls.correo"></app-campo-error>
+        </div>
+        @if (errorArbitroServidor()) {
+          <div class="col-12 text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>{{ errorArbitroServidor() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-liga btn-sm">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

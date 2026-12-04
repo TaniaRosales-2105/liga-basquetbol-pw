@@ -1,0 +1,176 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Temporadas e Inscripciones</h2>
+        <p class="text-muted mb-0">Configura el torneo, reglas FIBA, cupo de equipos y cierre de temporada.</p>
+      </div>
+      <button type="button" class="btn btn-liga btn-sm" (click)="nuevaTemporada()">
+        <i class="bi bi-plus-lg me-1"></i>Nueva Temporada
+      </button>
+    </div>
+
+    <div class="row g-4">
+      <!-- Listado de Temporadas -->
+      <div class="col-lg-7">
+        <div class="card card-liga bg-white p-3">
+          <h6 class="fw-bold mb-3">Temporadas Registradas</h6>
+          <div class="table-responsive">
+            <table id="tablaTemporadas" class="table table-hover align-middle w-100">
+              <thead class="table-light">
+                <tr>
+                  <th>Nombre</th>
+                  <th>Fechas</th>
+                  <th class="text-center">Cupo</th>
+                  <th class="text-center">Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of temporadas(); track t.idtemporada) {
+                  <tr [class.table-active]="temporadaActiva()?.idtemporada === t.idtemporada" (click)="seleccionarTemporada(t)" style="cursor: pointer;">
+                    <td><strong>{{ t.nombre }}</strong><br><small class="text-muted">{{ t.division }}</small></td>
+                    <td class="small">{{ t.fecha_inicio }} / {{ t.fecha_fin }}</td>
+                    <td class="text-center">{{ t.equipos_inscritos_count ?? 0 }} / {{ t.cupo_equipos }}</td>
+                    <td class="text-center">
+                      @if (t.estado === 'finalizada') {
+                        <span class="badge bg-secondary">Finalizada</span>
+                      } @else if (t.estado === 'en_curso') {
+                        <span class="badge bg-success">En curso</span>
+                      } @else {
+                        <span class="badge bg-info text-dark">Planificada</span>
+                      }
+                    </td>
+                    <td class="text-end" (click)="$event.stopPropagation()">
+                      @if (t.estado !== 'finalizada') {
+                        <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Editar" (click)="confirmarEditarTemporada(t)"><i class="bi bi-pencil"></i></button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" title="Cerrar temporada" (click)="cerrarTemporada(t)"><i class="bi bi-lock"></i></button>
+                      } @else {
+                        <span class="small text-muted">Cerrada</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inscripción de Equipos -->
+      <div class="col-lg-5">
+        <div class="card card-liga bg-white p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Inscripción: {{ temporadaActiva()?.nombre || '-' }}</h6>
+            <span class="badge bg-liga-navy">{{ inscripciones().length }} / {{ temporadaActiva()?.cupo_equipos ?? 19 }} inscritos</span>
+          </div>
+          <div class="progress mb-3" style="height: 8px;">
+            <div class="progress-bar bg-liga-orange" role="progressbar" [style.width.%]="porcentajeCupo()"></div>
+          </div>
+
+          <form class="row g-2 mb-3" (ngSubmit)="inscribirEquipo()">
+            <div class="col-8">
+              <select class="form-select form-select-sm" [(ngModel)]="equipoAInscribir" name="equipoAInscribir"
+                [class.is-invalid]="inscripcionIntentada() && !equipoAInscribir">
+                <option value="">Seleccionar equipo disponible...</option>
+                @for (eq of equipos(); track eq.idequipo) {
+                  <option [value]="eq.idequipo">{{ eq.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-4">
+              <button type="submit" class="btn btn-liga btn-sm w-100" [disabled]="temporadaActiva()?.estado === 'finalizada'">Inscribir</button>
+            </div>
+            @if (inscripcionIntentada() && !equipoAInscribir) {
+              <div class="col-12 text-danger small"><i class="bi bi-exclamation-circle me-1"></i>Debes seleccionar un equipo para inscribir.</div>
+            }
+            @if (errorInscripcion()) {
+              <div class="col-12 text-danger small"><i class="bi bi-exclamation-circle me-1"></i>{{ errorInscripcion() }}</div>
+            }
+          </form>
+
+          <ul class="list-group list-group-flush small" style="max-height: 360px; overflow-y: auto;">
+            @for (ins of inscripciones(); track ins.idinscripcion) {
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span>{{ ins.equipo?.nombre }}</span>
+                @if (temporadaActiva()?.estado !== 'finalizada') {
+                  <button type="button" class="btn btn-outline-warning btn-sm" (click)="retirarInscripcion(ins)">Retirar</button>
+                }
+              </li>
+            } @empty {
+              <li class="list-group-item px-0 text-muted">Sin equipos inscritos aún.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Temporada -->
+<div class="modal fade" id="modalTemporada" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="guardarTemporada()" novalidate>
+      <div class="modal-header bg-liga-navy text-white">
+        <h5 class="modal-title fw-bold">{{ editandoId() ? 'Editar Temporada' : 'Nueva Temporada' }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Nombre de la temporada *</label>
+          <input type="text" class="form-control" formControlName="nombre" placeholder="Ej. Apertura 2026"
+            [class.is-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid">
+          <app-campo-error [control]="form.controls.nombre"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">División *</label>
+          <input type="text" class="form-control" formControlName="division"
+            [class.is-invalid]="form.controls.division.touched && form.controls.division.invalid">
+          <app-campo-error [control]="form.controls.division"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Cupo de equipos *</label>
+          <input type="number" class="form-control" formControlName="cupo_equipos" min="2" max="50"
+            [class.is-invalid]="form.controls.cupo_equipos.touched && form.controls.cupo_equipos.invalid">
+          <app-campo-error [control]="form.controls.cupo_equipos"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Puntos victoria (FIBA) *</label>
+          <input type="number" class="form-control" formControlName="puntos_victoria" min="1"
+            [class.is-invalid]="form.controls.puntos_victoria.touched && form.controls.puntos_victoria.invalid">
+          <app-campo-error [control]="form.controls.puntos_victoria"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Puntos derrota (FIBA) *</label>
+          <input type="number" class="form-control" formControlName="puntos_derrota" min="0"
+            [class.is-invalid]="form.controls.puntos_derrota.touched && form.controls.puntos_derrota.invalid">
+          <app-campo-error [control]="form.controls.puntos_derrota"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Fecha inicio *</label>
+          <input type="date" class="form-control" formControlName="fecha_inicio"
+            [class.is-invalid]="form.controls.fecha_inicio.touched && form.controls.fecha_inicio.invalid">
+          <app-campo-error [control]="form.controls.fecha_inicio"></app-campo-error>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Fecha fin *</label>
+          <input type="date" class="form-control" formControlName="fecha_fin"
+            [class.is-invalid]="(form.controls.fecha_fin.touched && form.controls.fecha_fin.invalid) || form.errors?.['fechaFinMenor']">
+          <app-campo-error [control]="form.controls.fecha_fin"></app-campo-error>
+          @if (form.errors?.['fechaFinMenor']) {
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>La fecha fin debe ser igual o posterior a la fecha inicio.</div>
+          }
+        </div>
+        @if (errorServidor()) {
+          <div class="col-12 text-danger small fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>{{ errorServidor() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-liga btn-sm">Guardar Temporada</button>
+      </div>
+    </form>
+  </div>
+</div>

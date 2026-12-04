@@ -1,0 +1,79 @@
+<div class="admin-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Centro de Reportes PDF y Excel</h2>
+      <p class="text-muted mb-0">Genera y descarga los reportes oficiales de la temporada seleccionada.</p>
+    </div>
+
+    <div class="card card-liga bg-white p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Temporada</label>
+          <select class="form-select" [(ngModel)]="temporadaId" (change)="cargarJornadas()">
+            @for (t of temporadas(); track t.idtemporada) {
+              <option [value]="t.idtemporada">{{ t.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Jornada (para calendario)</label>
+          <select class="form-select" [(ngModel)]="jornadaId">
+            <option value="">Todas las jornadas</option>
+            @for (j of jornadas(); track j.idjornada) {
+              <option [value]="j.idjornada">Jornada {{ j.numero_jornada }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card card-liga bg-white p-3 h-100 text-center">
+          <i class="bi bi-list-ol display-5 text-liga-orange mb-2"></i>
+          <h6 class="fw-bold">Tabla de Posiciones FIBA</h6>
+          <p class="small text-muted">Clasificación oficial, PJ, PG, PP, PF, PC, DIF y Puntos.</p>
+          <div class="d-grid gap-2 mt-auto">
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="descargar('posicionesPdf')"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF</button>
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="descargar('posicionesExcel')"><i class="bi bi-file-earmark-excel me-1"></i>Descargar Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card card-liga bg-white p-3 h-100 text-center">
+          <i class="bi bi-calendar-event display-5 text-primary mb-2"></i>
+          <h6 class="fw-bold">Rol de Juegos y Resultados</h6>
+          <p class="small text-muted">Calendario oficial con fechas, canchas y marcadores.</p>
+          <div class="d-grid gap-2 mt-auto">
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="descargar('calendarioPdf')"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card card-liga bg-white p-3 h-100 text-center">
+          <i class="bi bi-bar-chart-line display-5 text-success mb-2"></i>
+          <h6 class="fw-bold">Estadísticas de Jugadores</h6>
+          <p class="small text-muted">Acumulado individual de puntos, rebotes, asistencias y faltas.</p>
+          <div class="d-grid gap-2 mt-auto">
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="descargar('estadisticasExcel')"><i class="bi bi-file-earmark-excel me-1"></i>Descargar Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card card-liga bg-white p-3 h-100 text-center">
+          <i class="bi bi-trophy display-5 text-warning mb-2"></i>
+          <h6 class="fw-bold">Cuadro de Playoffs</h6>
+          <p class="small text-muted">Llaves de Cuartos, Semifinales, Final y Campeón.</p>
+          <div class="d-grid gap-2 mt-auto">
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="descargar('playoffsPdf')"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

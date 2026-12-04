@@ -1,0 +1,83 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-trophy text-liga-orange me-2"></i>Cuadro de Playoffs y Campeón</h2>
+      <p class="text-muted mb-0">Eliminación directa a cuadro fijo con los 8 mejores equipos de la temporada regular.</p>
+    </div>
+    <span class="badge bg-light text-dark border"><i class="bi bi-eye me-1"></i>Solo consulta visual</span>
+  </div>
+
+  <!-- Bracket responsivo en 4 columnas -->
+  <div class="row g-4 align-items-center">
+    <!-- Cuartos de Final -->
+    <div class="col-lg-3">
+      <h6 class="text-uppercase fw-bold text-muted mb-3">Cuartos de Final</h6>
+      <div class="d-flex flex-column gap-3">
+        @for (c of crucesDeFase(1); track c.idenfrentamiento_playoff) {
+          <div class="bracket-match">
+            <div class="px-3 py-1 bg-light small fw-semibold border-bottom">Cruce {{ c.numero_cruce }}</div>
+            <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior">
+              <span>{{ c.equipo_superior?.nombre || 'Por definir' }}</span>
+              <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+            </div>
+            <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior">
+              <span>{{ c.equipo_inferior?.nombre || 'Por definir' }}</span>
+              <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+            </div>
+          </div>
+        } @empty {
+          <div class="alert alert-light border small">Aún no se han generado los cuartos de final.</div>
+        }
+      </div>
+    </div>
+
+    <!-- Semifinales -->
+    <div class="col-lg-3">
+      <h6 class="text-uppercase fw-bold text-muted mb-3">Semifinales</h6>
+      <div class="d-flex flex-column gap-4">
+        @for (c of crucesDeFase(2); track c.idenfrentamiento_playoff) {
+          <div class="bracket-match">
+            <div class="px-3 py-1 bg-light small fw-semibold border-bottom">Semifinal {{ c.numero_cruce }}</div>
+            <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior">
+              <span>{{ c.equipo_superior?.nombre || 'Por definir' }}</span>
+              <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+            </div>
+            <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior">
+              <span>{{ c.equipo_inferior?.nombre || 'Por definir' }}</span>
+              <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Final -->
+    <div class="col-lg-3">
+      <h6 class="text-uppercase fw-bold text-muted mb-3">Gran Final</h6>
+      @for (c of crucesDeFase(3); track c.idenfrentamiento_playoff) {
+        <div class="bracket-match border-warning">
+          <div class="px-3 py-1 bg-liga-navy text-white small fw-semibold">Final de Temporada</div>
+          <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_superior">
+            <span>{{ c.equipo_superior?.nombre || 'Ganador SF 1' }}</span>
+            <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_local ?? '-' }}</span>
+          </div>
+          <div class="bracket-team" [class.ganador]="c.EQUIPO_idequipo_ganador && c.EQUIPO_idequipo_ganador === c.EQUIPO_idequipo_inferior">
+            <span>{{ c.equipo_inferior?.nombre || 'Ganador SF 2' }}</span>
+            <span class="badge bg-secondary">{{ c.partido?.resultado?.puntos_visitante ?? '-' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Campeón -->
+    <div class="col-lg-3">
+      <div class="card card-liga text-center p-4 bg-white border-warning">
+        <i class="bi bi-trophy-fill text-warning display-4 mb-2"></i>
+        <small class="text-uppercase text-muted fw-bold">Campeón</small>
+        <img [src]="api.logoUrl(campeon()?.equipo?.logo)" alt="Campeón" class="equipo-logo-lg mx-auto my-3">
+        <h4 class="fw-bold mb-1">{{ campeon()?.equipo?.nombre || 'Por definir' }}</h4>
+        <span class="small text-muted">{{ campeon()?.fecha_obtencion || 'Pendiente de final' }}</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+---
+description: Reglas de arquitectura MVC, entorno gráfico Bootstrap 5 existente y responsabilidades de Cursor (solo código funcional) para el Sistema de Liga de Básquetbol.
+alwaysApply: true
+---
+
+# Reglas Obligatorias del Proyecto (Antigravity + Cursor)
+
+1. **División de trabajo (NO romper el entorno gráfico):**
+   - El **entorno gráfico en Bootstrap 5** (`frontend/src/index.html`, `frontend/src/styles.css`, `frontend/src/assets/img/*`, todos los `.component.html` y `.component.css` en `frontend/src/app/shared/`, `publico/`, `admin/`, y las plantillas Blade en `backend/resources/views/`) **YA FUE DISEÑADO**.
+   - **Cursor se encarga exclusivamente del funcionamiento de código** (Modelos, Controladores, Rutas, Migraciones/Seeders, Servicios en Laravel MVC + Servicios, Guards, Interceptores, Routing, lógica `.component.ts`, AJAX/JSON, DataTables, Chart.js y SweetAlert2 en Angular).
+   - Al inicializar Laravel o Angular, hazlo en `_tmp_backend` / `_tmp_frontend` y **NO sobrescribas** las vistas `.html`, `.css`, `.svg` ni `.blade.php` ya existentes; solo agrega los bindings de Angular (`[formGroup]`, `(ngSubmit)`, `@for`, `@if`, etc.) conservando intacto el diseño Bootstrap 5.
+2. **Fuente de verdad funcional:** Consulta `docs/ESPECIFICACION_MAESTRA.md` y `database/liga_basquetbol.sql`.
+3. **Arquitectura MVC estricta (4 unidades):**
+   - `backend/` (**Laravel PHP 8.2+**): Modelos Eloquent en `app/Models/` (18 tablas en minúsculas), Controladores en `app/Http/Controllers/Api/`, Validaciones en `app/Http/Requests/`, Servicios de dominio en `app/Services/`, Vistas Blade en `resources/views/reportes/` para PDFs (DomPDF), exportación Excel y autenticación Sanctum.
+   - `frontend/` (**Angular + TypeScript + Bootstrap 5**): Componentes en `shared/`, `publico/`, `admin/`, lógica `core/`, comunicación `HttpClient` + JSON, DataTables, SweetAlert2 y Chart.js.
+4. **Base de datos (`liga_basquetbol`):**
+   - Respetar las **18 tablas en minúsculas** (obligatorio para compatibilidad con MySQL en Linux/Railway).
+   - Respetar `ON DELETE RESTRICT`, baja lógica (`activo = 0`) y cierre de temporada (`estado = 'finalizada'`).
+5. **Reglas de negocio críticas:**
+   - Cupo de 19 equipos (`RN-02`), calendario regular a 1 vuelta de 19 jornadas (`RN-05`).
+   - Puntuación **FIBA**: 2 pts victoria, 1 pt derrota, sin empates (`RN-06`, `RN-07`).
+   - Playoffs **cuadro fijo**: `1v8` vs `4v5` y `2v7` vs `3v6`, avance automático (`RN-08`, `RN-09`).
+   - Traslapes de cancha y árbitros en ventana de **120 minutos** (`RN-12`).
+6. **Despliegue (GitHub + Railway):** Usar `.env` en `backend/` y `src/environments/` en `frontend/`, CORS por variable de entorno (`FRONTEND_URL`) y `storage/app/public/logos` para imágenes.
